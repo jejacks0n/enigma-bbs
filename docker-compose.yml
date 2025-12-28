@@ -16,3 +16,4 @@ services:
     tty: true
     stdin_open: true
     restart: unless-stopped
+    command: sh -c "pm2-runtime main.js --raw | ./node_modules/.bin/bunyan -o short"
