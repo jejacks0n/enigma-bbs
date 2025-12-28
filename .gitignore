@@ -3,9 +3,10 @@
 
 #	Exclude User-Customized Directories
 config/
+data/
 db/
 drop/
-file_base/
+filebase/
 logs/
 mail/
 node_modules/
@@ -13,11 +14,11 @@ docs/_site/
 docs/.sass-cache/
 docs/.jekyll-cache/
 
-#   Ignore Web Assets not included with enigma-bbs
+# Ignore Web Assets not included with enigma-bbs
 www/*
 www/assets/*
 !www/otp_register_template.html
 !www/reset_password.template.html
 
-#   Runtime Environment
+# Runtime Environment
 .venv

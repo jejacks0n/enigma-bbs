@@ -1,0 +1,18 @@
+services:
+  enigmabbs:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config:/enigma-bbs/config
+      - ./art:/enigma-bbs/art
+      - ./mods:/enigma-bbs/mods
+      - ./data/db:/enigma-bbs/db
+      - ./data/filebase:/enigma-bbs/filebase
+      - ./data/logs:/enigma-bbs/logs
+      - ./mail:/mail
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
