@@ -1,4 +1,4 @@
-FROM --platform=${BUILDPLATFORM:-linux/amd64} node:20-bookworm-slim
+FROM --platform=${BUILDPLATFORM:-linux/amd64} node:22-bookworm-slim
 
 ARG TARGETPLATFORM
 ARG BUILDPLATFORM
@@ -7,9 +7,8 @@ ARG TARGETBRANCH
 
 LABEL maintainer="dave@force9.org"
 
-ENV NVM_DIR /root/.nvm
-ENV DEBIAN_FRONTEND noninteractive
-
+ENV NVM_DIR=/root/.nvm
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Just copy the package.json so it only needs to build once
 COPY package.json /enigma-bbs/
@@ -33,7 +32,6 @@ RUN apt-get update \
     && npm install -g pm2 \
     && cd /enigma-bbs && npm install
 
-
 # Do this after npm install to avoid cache-miss on every code change
 COPY . /enigma-bbs
 
@@ -56,12 +54,12 @@ RUN dos2unix /enigma-bbs/docker/bin/docker-entrypoint.sh \
     && apt-get clean
 
 # enigma storage mounts
-VOLUME /enigma-bbs/art
 VOLUME /enigma-bbs/config
+VOLUME /enigma-bbs/art
+VOLUME /enigma-bbs/mods
 VOLUME /enigma-bbs/db
 VOLUME /enigma-bbs/filebase
 VOLUME /enigma-bbs/logs
-VOLUME /enigma-bbs/mods
 VOLUME /mail
 
 # Enigma default port

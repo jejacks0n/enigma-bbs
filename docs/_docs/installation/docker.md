@@ -16,12 +16,12 @@ You can perform this step from anywhere - but make sure to consistently run it f
 docker run -it -p 8888:8888 \
 --name "ENiGMABBS" \
 -v "$(pwd)/config:/enigma-bbs/config" \
--v "$(pwd)/db:/enigma-bbs/db" \
--v "$(pwd)/logs:/enigma-bbs/logs" \
--v "$(pwd)/filebase:/enigma-bbs/filebase" \
 -v "$(pwd)/art:/enigma-bbs/art" \
 -v "$(pwd)/mods:/enigma-bbs/mods" \
--v "$(pwd)/mail:/mail" \
+-v "$(pwd)/data/db:/enigma-bbs/db" \
+-v "$(pwd)/data/logs:/enigma-bbs/logs" \
+-v "$(pwd)/data/filebase:/enigma-bbs/filebase" \
+-v "$(pwd)/data/mail:/mail" \
 enigmabbs/enigma-bbs:latest
 ```
 2. Run it: \
@@ -31,12 +31,12 @@ You can use the same command as above, just daemonize and drop interactiveness (
 docker run -d -p 8888:8888 \
 --name "ENiGMABBS" \
 -v "$(pwd)/config:/enigma-bbs/config" \
--v "$(pwd)/db:/enigma-bbs/db" \
--v "$(pwd)/logs:/enigma-bbs/logs" \
--v "$(pwd)/filebase:/enigma-bbs/filebase" \
 -v "$(pwd)/art:/enigma-bbs/art" \
 -v "$(pwd)/mods:/enigma-bbs/mods" \
--v "$(pwd)/mail:/mail" \
+-v "$(pwd)/data/db:/enigma-bbs/db" \
+-v "$(pwd)/data/logs:/enigma-bbs/logs" \
+-v "$(pwd)/data/filebase:/enigma-bbs/filebase" \
+-v "$(pwd)/data/mail:/mail" \
 enigmabbs/enigma-bbs:latest
 ```
 ### Restarting and Making changes\
@@ -53,15 +53,15 @@ If you make any changes to your host config folder they will persist, and you ca
 Containers by their nature are ephermeral. Meaning, stuff you want to keep (config, database, mail) needs
 to be stored outside of the running container. As such, the following volumes are mountable:
 
-| Volume                  | Usage                                                                |
-|:------------------------|:---------------------------------------------------------------------|
-| /enigma-bbs/art         | Art, themes, etc                                                     |
-| /enigma-bbs/config      | Config such as config.hjson, menu.hjson, prompt.hjson, SSL certs etc |
-| /enigma-bbs/db          | ENiGMA databases                                                     |
-| /enigma-bbs/filebase    | Filebase                                                             |
-| /enigma-bbs/logs        | Logs                                                                 |
-| /enigma-bbs/mods        | ENiGMA mods                                                          |
-| /mail                   | FTN mail (for use with an external mailer)                           |
+| Volume                    | Usage                                                  |
+|:--------------------------|:-------------------------------------------------------|
+| /enigma-bbs/config        | Config such as config.hjson, menu.hjson, SSL certs etc |
+| /enigma-bbs/art           | Art, themes, etc                                       |
+| /enigma-bbs/mods          | ENiGMA mods                                            |
+| /enigma-bbs/data/db       | ENiGMA databases                                       |
+| /enigma-bbs/data/filebase | Filebase                                               |
+| /enigma-bbs/data/logs     | Logs                                                   |
+| /mail                     | FTN mail (for use with an external mailer)             |
 
 
 ## Building your own image
@@ -69,6 +69,11 @@ to be stored outside of the running container. As such, the following volumes ar
 Customising the Docker image is easy!
 
 1. Clone the ENiGMA-BBS source.
+
+### Raw docker:
+
+Using the Dockerfile located in the `docker` folder of the repository:
+
 2. Build the image
 ```bash
 docker build -t enigmabbs -f ./docker/Dockerfile .
@@ -76,4 +81,13 @@ docker build -t enigmabbs -f ./docker/Dockerfile .
 3. Run the image
 ```bash
 docker run -it -p 8888:8888 --name "ENiGMABBS" -v "$(pwd)/config:/enigma-bbs/config" -v "$(pwd)/db:/enigma-bbs/db" -v "$(pwd)/logs:/enigma-bbs/logs" -v "$(pwd)/filebase:/enigma-bbs/filebase" -v "$(pwd)/art:/enigma-bbs/art" -v "$(pwd)/mods:/enigma-bbs/mods" -v "$(pwd)/mail:/mail" enigmabbs
+```
+
+### Docker compose:
+
+You can also use docker compose to manage your ENiGMA-BBS instance:
+
+2. Run docker compose
+```bash
+docker compose up
 ```
