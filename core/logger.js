@@ -27,6 +27,10 @@ module.exports = class Log {
             logStreams.push(Config.logging.rotatingFile);
         }
 
+        if (_.isObject(Config.logging.stdout)) {
+            logStreams.push(Object.assign(Config.logging.stdout, { stream: process.stdout }));
+        }
+
         const serializers = Log.standardSerializers();
 
         this.log = bunyan.createLogger({
