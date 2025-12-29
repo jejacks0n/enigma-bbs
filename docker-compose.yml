@@ -2,21 +2,22 @@ services:
   enigmabbs:
     build:
       context: .
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/Dockerfile.dev
+    command: sh -c "pm2-runtime start main.js --raw --node-args='--inspect=0.0.0.0:9229' | ./node_modules/.bin/bunyan -o short"
     ports:
-      - "8888:8888"
-      - "8889:8889"
+      - "9229:9229" # node debug
+      - "8888:8888" # telnet
+      - "8889:8889" # ssh
+      - "8080:8080" # http
+      - "8443:8443" # https
     volumes:
-      - ./config:/enigma-bbs/config
-      - ./art:/enigma-bbs/art
-      - ./mods:/enigma-bbs/mods
-      - ./data/db:/enigma-bbs/db
-      - ./data/filebase:/enigma-bbs/filebase
-      - ./data/logs:/enigma-bbs/logs
-      - ./mail:/mail
+      - .:/enigma-bbs
+      - /enigma-bbs/node_modules
     environment:
-      "SSH_KEYPASS": $SSH_KEYPASS
+      SSH_KEYPASS: ${SSH_KEYPASS:-secret123}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      EMAIL_API_KEY: $EMAIL_API_KEY
+      EMAIL_API_SECRET: $EMAIL_API_SECRET
     tty: true
     stdin_open: true
     restart: unless-stopped
-    command: sh -c "pm2-runtime main.js --raw | ./node_modules/.bin/bunyan -o short"

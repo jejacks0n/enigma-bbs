@@ -3,7 +3,6 @@
 
 #	Exclude User-Customized Directories
 config/
-data/
 db/
 drop/
 filebase/
