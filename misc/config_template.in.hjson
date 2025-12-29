@@ -67,8 +67,11 @@
         description     : 'Yet another awesome ENiGMA½ BBS'
 
         // Max active nodes (0 = unlimited)
-        maxConnections	: 0
-    }
+        maxConnections	: 0,
+
+        // The achievement file to use.
+        achievementFile: '/enigma-bbs/config/achievements.hjson'
+    },
 
     term: {
             // checkUtf8Encoding requires the use of cursor position reports, which are not supported on all terminals.
