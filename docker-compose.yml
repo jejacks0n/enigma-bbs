@@ -5,6 +5,7 @@ services:
       dockerfile: docker/Dockerfile
     ports:
       - "8888:8888"
+      - "8889:8889"
     volumes:
       - ./config:/enigma-bbs/config
       - ./art:/enigma-bbs/art
@@ -13,6 +14,8 @@ services:
       - ./data/filebase:/enigma-bbs/filebase
       - ./data/logs:/enigma-bbs/logs
       - ./mail:/mail
+    environment:
+      "SSH_KEYPASS": $SSH_KEYPASS
     tty: true
     stdin_open: true
     restart: unless-stopped

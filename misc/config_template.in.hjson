@@ -175,7 +175,7 @@
             enabled: XXXXX
 
             //  set this to your PK's password, generated in step #1 above
-            privateKeyPass: SuperSecretPasswordChangeMe!
+            privateKeyPass: @environment:SSH_KEYPASS
 
             //
             //  It's possible to lock down various algorithms available to
