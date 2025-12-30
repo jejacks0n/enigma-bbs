@@ -159,9 +159,12 @@ HorizontalMenuView.prototype.focusPrevious = function () {
 
 HorizontalMenuView.prototype.onKeyPress = function (ch, key) {
     if (key) {
-        if (this.isKeyMapped('left', key.name)) {
+        if (this.isKeyMapped('left', key.name) || this.isKeyMapped('up', key.name)) {
             this.focusPrevious();
-        } else if (this.isKeyMapped('right', key.name)) {
+        } else if (
+            this.isKeyMapped('right', key.name) ||
+            this.isKeyMapped('down', key.name)
+        ) {
             this.focusNext();
         }
     }
