@@ -827,39 +827,57 @@ ViewController.prototype.loadFromMenuConfig = function (options, cb) {
                 }
             },
             function prepareFormSubmission(callback) {
-                if (!_.isObject(formConfig) || !_.isObject(formConfig.submit)) {
-                    callback(null);
-                    return;
-                }
-
                 self.on('submit', function formSubmit(formData) {
                     self.client.log.trace({ formData }, 'Form submit');
 
                     //
                     //  Locate configuration for this form ID
                     //
-                    const confForFormId =
-                        _.get(formConfig, ['submit', formData.submitId]) ||
-                        _.get(formConfig, ['submit', '*']);
+                    let actionBlock;
 
-                    if (!Array.isArray(confForFormId)) {
-                        return self.client.log.debug(
-                            { formId: formData.submitId },
-                            'No configuration for form ID'
-                        );
+                    if (_.isObject(formConfig) && _.isObject(formConfig.submit)) {
+                        const confForFormId =
+                            _.get(formConfig, ['submit', formData.submitId]) ||
+                            _.get(formConfig, ['submit', '*']);
+
+                        if (Array.isArray(confForFormId)) {
+                            //  locate a matching action block, if any
+                            actionBlock = confForFormId.find(actionBlock =>
+                                _.isEqualWith(
+                                    formData.value,
+                                    actionBlock.value,
+                                    self.actionBlockValueComparator
+                                )
+                            );
+                        }
                     }
 
-                    //  locate a matching action block, if any
-                    const actionBlock = confForFormId.find(actionBlock =>
-                        _.isEqualWith(
-                            formData.value,
-                            actionBlock.value,
-                            self.actionBlockValueComparator
-                        )
-                    );
                     if (actionBlock) {
-                        self.handleActionWrapper(formData, actionBlock);
+                        return self.handleActionWrapper(formData, actionBlock);
                     }
+
+                    //
+                    //  No explicit submit handler found. Check for implicit action
+                    //  supplied by the View itself.
+                    //
+                    const submittingView = self.getView(formData.submitId);
+                    if (submittingView) {
+                        const key = submittingView.submitArgName || submittingView.id;
+                        const value = formData.value[key];
+
+                        if (_.isString(value) && value.startsWith('@')) {
+                            self.client.log.trace(
+                                { action: value },
+                                'Implicit submit action found'
+                            );
+                            return self.handleActionWrapper(formData, { action: value });
+                        }
+                    }
+
+                    return self.client.log.debug(
+                        { formId: formData.submitId },
+                        'No configuration for form ID'
+                    );
                 });
 
                 callback(null);
