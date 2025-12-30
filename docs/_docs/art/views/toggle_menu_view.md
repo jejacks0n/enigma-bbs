@@ -18,11 +18,12 @@ Items can be selected on a menu via the left and right cursor keys, or by select
 | Property    | Description  |
 |-------------|--------------|
 | `textStyle` | Sets the standard (non-focus) text style. See **Text Styles** in [MCI](../mci.md) |
-| `focusTextStyle` | Sets focus text style. See **Text Styles** in [MCI](../mci.md)|
+| `focusTextStyle` | Sets focus text style. See **Text Styles** in [MCI](../mci.md) |
 | `focus` | If set to `true`, establishes initial focus |
 | `submit` | If set to `true` any `accept` action upon this view will submit the encompassing **form** |
 | `hotKeys` | Sets hot keys to activate specific items. See **Hot Keys** below |
 | `hotKeySubmit` | Set to submit a form on hotkey selection |
+| `separator` | Sets the separator string (default is ' / ') |
 | `argName` | Sets the argument name for this selection in the form |
 | `items` | List of items to show in the menu. Must include exactly two (2) items. See **Items** below. |
 
