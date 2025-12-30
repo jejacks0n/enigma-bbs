@@ -100,6 +100,11 @@ function ViewController(options) {
                 self.nextFocus();
                 break;
 
+            case 'prev':
+                self.emit('action', { view: this, action: action, key: key });
+                self.prevFocus();
+                break;
+
             case 'accept':
                 if (self.focusedView && self.focusedView.submit) {
                     //  :TODO: need to do validation here!!!
@@ -201,9 +206,10 @@ function ViewController(options) {
                             //  :TODO: handle propAsset.location for @method script specification
                             if ('systemMethod' === propAsset.type) {
                                 //  :TODO: implementation validation @systemMethod handling!
-                                var methodModule = require(
-                                    paths.join(__dirname, 'system_view_validate.js')
-                                );
+                                var methodModule = require(paths.join(
+                                    __dirname,
+                                    'system_view_validate.js'
+                                ));
                                 if (_.isFunction(methodModule[propAsset.asset])) {
                                     propValue = methodModule[propAsset.asset];
                                 }
@@ -552,6 +558,22 @@ ViewController.prototype.nextFocus = function () {
     }
 };
 
+ViewController.prototype.prevFocus = function () {
+    let prevFocusView = this.focusedView ? this.focusedView : this.views[this.firstId];
+
+    //  find the prev view that accepts focus
+    while (prevFocusView && prevFocusView.prevId) {
+        prevFocusView = this.getView(prevFocusView.prevId);
+        if (!prevFocusView || prevFocusView.acceptsFocus) {
+            break;
+        }
+    }
+
+    if (prevFocusView && this.focusedView !== prevFocusView) {
+        this.switchFocus(prevFocusView.id);
+    }
+};
+
 ViewController.prototype.setViewOrder = function (order) {
     var viewIdOrder = order || [];
 
@@ -571,12 +593,14 @@ ViewController.prototype.setViewOrder = function (order) {
         var count = viewIdOrder.length - 1;
         for (var i = 0; i < count; ++i) {
             this.views[viewIdOrder[i]].nextId = viewIdOrder[i + 1];
+            this.views[viewIdOrder[i + 1]].prevId = viewIdOrder[i];
         }
 
         this.firstId = viewIdOrder[0];
         var lastId =
             viewIdOrder.length > 1 ? viewIdOrder[viewIdOrder.length - 1] : this.firstId;
         this.views[lastId].nextId = this.firstId;
+        this.views[this.firstId].prevId = lastId;
     }
 };
 

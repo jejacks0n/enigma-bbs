@@ -20,6 +20,7 @@ const VIEW_SPECIAL_KEY_MAP_DEFAULT = {
     backspace: ['backspace', 'del', 'ctrl + d'], //  https://www.tecmint.com/linux-command-line-bash-shortcut-keys/
     del: ['del'],
     next: ['tab'],
+    prev: ['shift + tab'],
     up: ['up arrow'],
     down: ['down arrow'],
     end: ['end'],
@@ -316,6 +317,8 @@ View.prototype.onKeyPress = function (ch, key) {
             this.emit('action', 'accept', key);
         } else if (this.isKeyMapped('next', key.name)) {
             this.emit('action', 'next', key);
+        } else if (this.isKeyMapped('prev', key.name)) {
+            this.emit('action', 'prev', key);
         }
     }
 
