@@ -100,6 +100,11 @@ function ViewController(options) {
                 self.nextFocus();
                 break;
 
+            case 'prev':
+                self.emit('action', { view: this, action: action, key: key });
+                self.prevFocus();
+                break;
+
             case 'accept':
                 if (self.focusedView && self.focusedView.submit) {
                     //  :TODO: need to do validation here!!!
@@ -201,9 +206,10 @@ function ViewController(options) {
                             //  :TODO: handle propAsset.location for @method script specification
                             if ('systemMethod' === propAsset.type) {
                                 //  :TODO: implementation validation @systemMethod handling!
-                                var methodModule = require(
-                                    paths.join(__dirname, 'system_view_validate.js')
-                                );
+                                var methodModule = require(paths.join(
+                                    __dirname,
+                                    'system_view_validate.js'
+                                ));
                                 if (_.isFunction(methodModule[propAsset.asset])) {
                                     propValue = methodModule[propAsset.asset];
                                 }
@@ -552,6 +558,22 @@ ViewController.prototype.nextFocus = function () {
     }
 };
 
+ViewController.prototype.prevFocus = function () {
+    let prevFocusView = this.focusedView ? this.focusedView : this.views[this.firstId];
+
+    //  find the prev view that accepts focus
+    while (prevFocusView && prevFocusView.prevId) {
+        prevFocusView = this.getView(prevFocusView.prevId);
+        if (!prevFocusView || prevFocusView.acceptsFocus) {
+            break;
+        }
+    }
+
+    if (prevFocusView && this.focusedView !== prevFocusView) {
+        this.switchFocus(prevFocusView.id);
+    }
+};
+
 ViewController.prototype.setViewOrder = function (order) {
     var viewIdOrder = order || [];
 
@@ -571,12 +593,14 @@ ViewController.prototype.setViewOrder = function (order) {
         var count = viewIdOrder.length - 1;
         for (var i = 0; i < count; ++i) {
             this.views[viewIdOrder[i]].nextId = viewIdOrder[i + 1];
+            this.views[viewIdOrder[i + 1]].prevId = viewIdOrder[i];
         }
 
         this.firstId = viewIdOrder[0];
         var lastId =
             viewIdOrder.length > 1 ? viewIdOrder[viewIdOrder.length - 1] : this.firstId;
         this.views[lastId].nextId = this.firstId;
+        this.views[this.firstId].prevId = lastId;
     }
 };
 
@@ -827,39 +851,57 @@ ViewController.prototype.loadFromMenuConfig = function (options, cb) {
                 }
             },
             function prepareFormSubmission(callback) {
-                if (!_.isObject(formConfig) || !_.isObject(formConfig.submit)) {
-                    callback(null);
-                    return;
-                }
-
                 self.on('submit', function formSubmit(formData) {
                     self.client.log.trace({ formData }, 'Form submit');
 
                     //
                     //  Locate configuration for this form ID
                     //
-                    const confForFormId =
-                        _.get(formConfig, ['submit', formData.submitId]) ||
-                        _.get(formConfig, ['submit', '*']);
+                    let actionBlock;
 
-                    if (!Array.isArray(confForFormId)) {
-                        return self.client.log.debug(
-                            { formId: formData.submitId },
-                            'No configuration for form ID'
-                        );
+                    if (_.isObject(formConfig) && _.isObject(formConfig.submit)) {
+                        const confForFormId =
+                            _.get(formConfig, ['submit', formData.submitId]) ||
+                            _.get(formConfig, ['submit', '*']);
+
+                        if (Array.isArray(confForFormId)) {
+                            //  locate a matching action block, if any
+                            actionBlock = confForFormId.find(actionBlock =>
+                                _.isEqualWith(
+                                    formData.value,
+                                    actionBlock.value,
+                                    self.actionBlockValueComparator
+                                )
+                            );
+                        }
                     }
 
-                    //  locate a matching action block, if any
-                    const actionBlock = confForFormId.find(actionBlock =>
-                        _.isEqualWith(
-                            formData.value,
-                            actionBlock.value,
-                            self.actionBlockValueComparator
-                        )
-                    );
                     if (actionBlock) {
-                        self.handleActionWrapper(formData, actionBlock);
+                        return self.handleActionWrapper(formData, actionBlock);
                     }
+
+                    //
+                    //  No explicit submit handler found. Check for implicit action
+                    //  supplied by the View itself.
+                    //
+                    const submittingView = self.getView(formData.submitId);
+                    if (submittingView) {
+                        const key = submittingView.submitArgName || submittingView.id;
+                        const value = formData.value[key];
+
+                        if (_.isString(value) && value.startsWith('@')) {
+                            self.client.log.trace(
+                                { action: value },
+                                'Implicit submit action found'
+                            );
+                            return self.handleActionWrapper(formData, { action: value });
+                        }
+                    }
+
+                    return self.client.log.debug(
+                        { formId: formData.submitId },
+                        'No configuration for form ID'
+                    );
                 });
 
                 callback(null);

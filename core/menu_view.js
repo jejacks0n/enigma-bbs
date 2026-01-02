@@ -115,7 +115,8 @@ MenuView.prototype.setItems = function (items) {
             return Object.assign({}, { text }, stringItem ? {} : item); //  ensure we have a text member, plus any others
         });
 
-        if (this.complexItems) {
+        if (this.complexItems || this.itemFormat || this.focusItemFormat) {
+            this.complexItems = true;
             this.itemFormat = this.itemFormat || '{text}';
         }
 
@@ -319,6 +320,7 @@ MenuView.prototype.setPropertyValue = function (propName, value) {
         case 'itemFormat':
         case 'focusItemFormat':
             this[propName] = value;
+            this.complexItems = true;
             // if there is a cache currently, invalidate it
             this.invalidateRenderCache();
             break;

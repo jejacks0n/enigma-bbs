@@ -77,7 +77,8 @@ function login(callingMenu, formData, extraArgs, cb) {
 }
 
 function login2FA_OTP(callingMenu, formData, extraArgs, cb) {
-    loginFactor2_OTP(callingMenu.client, formData.value.token, err => {
+    const token = formData.value.token.replace(/\D/g, '');
+    loginFactor2_OTP(callingMenu.client, token, err => {
         if (err) {
             return handleAuthFailures(callingMenu, err, cb);
         }

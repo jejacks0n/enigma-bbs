@@ -80,6 +80,7 @@ module.exports = () => {
             emailMax: 255,
             webMax: 255,
 
+            requireEmails: false, // require emails for registration (needed for forgot password functionality etc.)
             requireActivation: false, //  require SysOp activation? false = auto-activate
 
             groups: ['users', 'sysops'], //  built in groups

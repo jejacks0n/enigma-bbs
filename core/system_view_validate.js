@@ -154,7 +154,8 @@ function validateEmailAvail(data, cb) {
     //
     //  This particular method allows empty data - e.g. no email entered
     //
-    if (!data || 0 === data.length) {
+    const config = Config();
+    if ((!data || 0 === data.length) && !config.users.requireEmails) {
         return cb(null);
     }
 

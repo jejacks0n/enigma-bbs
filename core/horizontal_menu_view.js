@@ -38,7 +38,22 @@ function HorizontalMenuView(options) {
 
             for (var i = 0; i < self.items.length; ++i) {
                 self.items[i].col = col;
-                col += spacer.length + self.items[i].text.length + spacer.length;
+
+                const item = self.items[i];
+                let text = item.text;
+
+                if (self.complexItems) {
+                    text = pipeToAnsi(
+                        formatString(
+                            item.focused && self.focusItemFormat
+                                ? self.focusItemFormat
+                                : self.itemFormat,
+                            item
+                        )
+                    );
+                }
+
+                col += spacer.length + strUtil.renderStringLength(text) + spacer.length;
             }
         }
 
@@ -71,8 +86,8 @@ function HorizontalMenuView(options) {
             sgr = this.focusItemFormat
                 ? ''
                 : index === self.focusedItemIndex
-                  ? self.getFocusSGR()
-                  : self.getSGR();
+                ? self.getFocusSGR()
+                : self.getSGR();
         } else {
             text = strUtil.stylizeString(
                 item.text,
@@ -159,9 +174,12 @@ HorizontalMenuView.prototype.focusPrevious = function () {
 
 HorizontalMenuView.prototype.onKeyPress = function (ch, key) {
     if (key) {
-        if (this.isKeyMapped('left', key.name)) {
+        if (this.isKeyMapped('left', key.name) || this.isKeyMapped('up', key.name)) {
             this.focusPrevious();
-        } else if (this.isKeyMapped('right', key.name)) {
+        } else if (
+            this.isKeyMapped('right', key.name) ||
+            this.isKeyMapped('down', key.name)
+        ) {
             this.focusNext();
         }
     }

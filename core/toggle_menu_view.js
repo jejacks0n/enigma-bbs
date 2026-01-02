@@ -3,6 +3,7 @@
 
 const MenuView = require('./menu_view.js').MenuView;
 const strUtil = require('./string_util.js');
+const miscUtil = require('./misc_util.js');
 
 const util = require('util');
 const assert = require('assert');
@@ -11,6 +12,8 @@ exports.ToggleMenuView = ToggleMenuView;
 
 function ToggleMenuView(options) {
     options.cursor = options.cursor || 'hide';
+
+    this.separator = miscUtil.valueWithDefault(options.separator, ' / ');
 
     MenuView.call(this, options);
 
@@ -59,8 +62,7 @@ ToggleMenuView.prototype.redraw = function () {
             //var sepColor = this.getANSIColor(this.styleColor1 || this.getColor());
             //console.log(sepColor.substr(1))
             //var sepColor = '\u001b[0m\u001b[1;30m';   //  :TODO: FIX ME!!!
-            //  :TODO: sepChar needs to be configurable!!!
-            this.client.term.write(this.styleSGR1 + ' / ');
+            this.client.term.write(this.styleSGR1 + this.separator);
             //this.client.term.write(sepColor + ' / ');
         }
 
@@ -157,5 +159,23 @@ ToggleMenuView.prototype.setItems = function (items) {
 
     ToggleMenuView.super_.prototype.setItems.call(this, items);
 
-    this.dimens.width = items.join(' / ').length; //  :TODO: allow configurable seperator... string & color, e.g. styleColor1 (same as fillChar color)
+    if (this.items.length === 2) {
+        this.dimens.width =
+            this.items[0].text.length + this.separator.length + this.items[1].text.length;
+    }
+};
+
+ToggleMenuView.prototype.setPropertyValue = function (propName, value) {
+    if (propName === 'separator') {
+        this.separator = value;
+        if (this.items && this.items.length === 2) {
+            this.dimens.width =
+                this.items[0].text.length +
+                this.separator.length +
+                this.items[1].text.length;
+        }
+        this.redraw();
+    } else {
+        ToggleMenuView.super_.prototype.setPropertyValue.call(this, propName, value);
+    }
 };

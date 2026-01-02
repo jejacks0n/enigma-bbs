@@ -244,6 +244,14 @@ function buildNewConfig() {
             .replace(/_+/g, '_')
             .toLowerCase();
 
+        const achievementFile = paths.join(__dirname, '../../config', `${boardName}-achievements.hjson`);
+        config.general.achievementFile = achievementFile;
+        copyFileSyncSilent(
+            paths.join(__dirname, '../../misc/menu_templates', 'achievements.in.hjson'),
+            achievementFile,
+            fs.constants.COPYFILE_EXCL
+        );
+
         const includeFilesIn = [
             'message_base.in.hjson',
             'private_mail.in.hjson',
